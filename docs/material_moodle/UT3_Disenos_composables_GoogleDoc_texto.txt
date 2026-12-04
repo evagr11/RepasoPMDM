@@ -1,0 +1,1434 @@
+Pintar  /  Navegar  / Guardar datos  / Consumo de API (arquitectura y buenas prácticas)
+
+https://www.youtube.com/channel/UCIjEgHA1vatSR2K4rfcdNRg/videos
+
+–
+
+—
+
+1. Fuentes	2
+2. Compostables básicos: Text, Button, Image	3
+Ejemplo1. Text	4
+Ejemplo2. Button	6
+Ejemplo3. Image	8
+2. Organizar las vistas en pantalla: Box, Column y Row	10
+Ejemplo4. Distribución en columnas	10
+Ejemplo6. Composiciones con Row y Column	11
+Ejemplo7. Box	12
+Ejemplo7.1:	12
+Ejemplo7.2 Cambiando el tamaño de la caja usando Modifier	12
+Ejemplo7.3 Box con Column	14
+Ejemplo 7.4. Crear una caja con column y alinear su contenido	14
+Ejemplo 7.5. Crear una caja con row y alinear su contenido	15
+3. Modifier	16
+A) Empezamos diseñando la pantalla de perfil	16
+B) Uso de Modifier en Row para añadir padding	17
+C) Poner un color background azul y un tamaño al Row	18
+D) Aplicar Modifier a otro Composable, por ejemplo a  Column: color background rojo	19
+E) Visualizar barra de acciones desde vista previa y size de Row = FillMaxWidth	20
+F) Box: para centrar los elementos del ProfileScreen	21
+G) Añadir una imagen dentro del Row	23
+H) Mejorar el Row	24
+Distribuir el espacio sobrante entre los elementos en la horizontal	24
+I) Mejorar Box: Hacer clicable todo el Box,  añadir un padding en la vertical y poner arriba su contenido.	25
+J) El orden de Modifier funciona. ¡Esto es confuso al principio!	26
+4. EJEMPLO BÁSICO	27
+5. EJERCICIO1	30
+6. Texfield y entrada de datos	34
+7. Lazy Column: creando listas optimizadas	38
+05:22:08	38
+8. Estado en Jetpack Compose	45
+05:30:48	45
+9. State Hoisting	48
+05:38:12	48
+10. Ejercicio2 con TextField y su state Hosting:	54
+11. Creando el menú de nuestras aplicaciones	57
+05:49:37	57
+12. Navegación en Jetpack Compose	64
+05:59:22	64
+13. IMC APP - Gender selector o selector de género	78
+06:14:07	78
+06:42:02 IMC APP - Height slider	97
+06:51:41 IMC APP - Counter selector = CounterCard	105
+07:09:02 IMC APP - Lógica y diseño	117
+07:40:28 IMC APP - Ultimando detalles	138
+08:02:30 SETTINGS APP - Estructura de la app	150
+08:14:07 SETTINGS APP - Persistencia de datos real	158
+08:31:06 [EJERCICIO] SETTINGS APP	163
+08:35:24 SETTINGS APP - Persistencia y diseño de strings	166
+08:48:58 SETTINGS APP - Reutilizando componentes	177
+08:58:37 SETTINGS APP - Ultimando detalles de esta segunda app	183
+09:07:11 DOGS APP - Estructura de la app  (Tercera App)	195
+09:24:19 DOGS APP - Consumiendo API	210
+09:50:24 DOGS APP - Listado e imágenes	232
+09:59:50 DOGS APP- Filtrando perros	237
+10:05:18 DOGS APP - Completando la app	241
+ATAJOS	246
+
+Fuentes
+Como hemos comentado en la unidad anterior vamos a aprender la libreria de JetPack Compose para diseñar pantallas modernas y fáciles de implementar para dispositivos móviles
+
+https://cursokotlin.com/curso-jetpack-compose-desde-cero/
+
+https://github.com/ArisGuimera/Android-Expert/tree/main
+app academy aristidev:
+https://www.appcademy.dev/?srsltid=AU7gw4WAnlRwt0SnMUXQvvOndNNkCRTz9AYOTBeR0hMHbXvRG9CZO0eO
+
+Compostables básicos: Text, Button, Image
+
+Crearemos esta estructura de paquetes en nuestro proyecto CursoComposeAristiDev o CursoBasicoAndroid donde probar ejemplos para aprender a diseñar interfaces gráficas para móviles en Android con los composables o componibles de JetPack Compose:
+
+Ejemplo1. Text
+
+Color personalizado: 0x  (hexadecimal)    FF: opacidad  Resto de números color en formato RGB
+
+Si ponemos la etiqueta @Preview delante de la función se puede previsualizar su resultado en la vista de Preview:
+
+Podemos llamar a esta función desde la actividad principal:
+
+Curiosidad: @Preview no funciona si la función composable recibe parámetros
+
+Soluciones para que @Preview funcione con parámetros:
+
+a) Crear otra función composable con el parámetro y llamarla desde la función @Preview
+
+b)Iniciar el parámetro con un valor
+
+Ejemplo2. Button
+
+Button() es otra función composable que necesita recibir dos parámetros (onClick y content) ya que el resto están inicializados
+
+onClick y content (que es otro composable que representa el contenido del botón) son funciones lambda. El onClick ejecuta el código de su función lambda cuando se produce un clic de ratón sobre el buttón.
+
+Otra forma de escribir el código:
+
+Porque el último parámetro de Button es una función lambda
+
+El contenido es un nuestro Texto anterior
+
+O el contenido del buton es un simple Text
+
+Podemos pasar al botón otros parámetros con otros valores distintos a los predeterminados. Por ejemplo: hacer que el botón esté deshabilitado pasando enabled=false:
+
+Ejemplo3. Image
+
+/*
+ contentDescription= permite describir la imagen. Aunque
+ puede tomar un null, es mejor que tenga una cadena no vacia,
+ ya que favorece la usabilidad de usuarios con discapacidades
+*/
+
+R es un fichero que guarda un registro de todos los recursos que utilizamos en nuestro proyecto. A cada recurso le asigna un identificador para facilitar su acceso: R.tipoRecurso.id
+
+La función paintResource(id) devuelve una imagen a partir de su id. En nuestro caso la imagen gomu.png 
+
+Si llamamos desde la MainActivity a cada uno de nuestros 3 componentes y lo probamos en un AVD comprobamos que se solapan porque todos se colocan a partir de la misma 
+posición 0,0 (arriba a la derecha). 
+
+class MainActivity : ComponentActivity() {
+   override fun onCreate(savedInstanceState: Bundle?) {
+       super.onCreate(savedInstanceState)
+       enableEdgeToEdge()
+       setContent {
+           CursoAndroidCompose_Theme {            
+               ExampleText()
+               ButtonExample_2()
+               ImageExample()
+
+ La solución a este problema es conocer cómo distribuir los elementos en pantalla en forma de tabla (Box) usando filas (Row) y columnas (Column)
+
+2. Organizar las vistas en pantalla: Box, Column y Row
+
+El problema de solapamiento de las vistas o elementos composables cuando no cambiamos su posición por defecto: arriba a la izquierda
+
+Ejemplo4. Distribución en columnas
+
+Ejemplo5. Row
+
+Ejemplo6. Composiciones con Row y Column
+
+Ejemplo7. Box
+
+Box permite definir un espacio donde colocar las vistas. Si no indicamos su tamaño se ajusta automáticamente al tamaño de sus hijos o vistas que contiene.
+
+Ejemplo7.1:
+
+Box sin especificar el tamaño, con lo cual el tamaño es el justo para mostrar todo el texto de sus componentes
+
+Ejemplo7.2 Cambiando el tamaño de la caja usando Modifier
+
+Tamaño de 150 dp (densidad pantalla) y alineado en la horizontal (contentAligment) usando 9 posiciones:
+
+topStart
+
+topCenter (arriba centrado)
+
+TopEnd (arriba a la derecha)
+
+BottomStart(abajo a la izquierda)
+BottomCenter(abajo centrado)
+BottomEnd (abajo a la derecha) 
+
+CenterStart
+Center
+CenterEnd
+
+Ejemplo7.3 Box con Column
+
+Ejemplo 7.4. Crear una caja con column y alinear su contenido
+
+Alinear el contenido de la columna en la horizontal
+
+Alinear el contenido de la columna tanto en la horizontal como vertical
+
+Ejemplo 7.5. Crear una caja con row y alinear su contenido
+
+3. Modifier
+04:46:22 Modifier 
+Es  una propiedad que está en todos los compostables. En realidad es un objeto formado por un gran número de propiedades para dar estilo a un composable.
+
+Estudiaremos las propiedades más importantes.
+Empezamos diseñando la pantalla de perfil
+
+En el AVD se ven todos los elementos muy juntos. Pide poner un padding, al menos
+
+Uso de Modifier en Row para añadir padding
+
+@Composable
+private fun profileScreen_b() {
+   //b) Añadimos Modifier a Row para añadir padding en todos los bordes
+   Row(modifier = Modifier.padding(22.dp)) {
+       Column() {
+           Text("AristiDev")
+           Text("Developer")
+
+       }
+       Button(onClick = {}) {
+           Text("Follow")
+       }
+   }
+}
+
+Podemos poner un padding diferente a los bordes verticales y horizontales
+
+Row(modifier = Modifier.padding(horizontal = 22.dp, vertical = 40.dp)) {
+
+Poner un color background azul y un tamaño al Row
+
+@Composable
+private fun profileScreen_c() {
+   //c) Añadir fondo Azul a Row, concatenando el nuevo Modifier al que retorna padding
+   Row(modifier = Modifier.padding(horizontal = 22.dp, vertical = 40.dp)
+       .background(color= Color.Blue)) {
+       Column() {
+           Text("AristiDev")
+           Text("Developer")
+
+       }
+       Button(onClick = {}) {
+           Text("Follow")
+       }
+   }
+}
+
+La pantalla ocupa sólo el contenido
+
+Row(modifier = Modifier.padding(horizontal = 22.dp, vertical = 40.dp
+   ).fillMaxSize()
+
+con la propiedad fillMaxSize() ocupa todo el alto y ancho de la pantalla
+
+Prueba con .fillMaxWidth()
+y fillMaxHeight()
+
+Aplicar Modifier a otro Composable, por ejemplo a  Column: color background rojo
+
+Column(modifier=Modifier.background(color=Color.Red)) {
+   Text("AristiDev")
+   Text("Developer")
+
+}
+
+Visualizar barra de acciones desde vista previa y size de Row = FillMaxWidth
+
+Cambio 1:
+@Preview(showSystemUi = true) //Muestra barra de acciones móvil
+@Composable
+fun ProfileScreen_8() {
+
+Cambio2:
+@Composable
+private fun profileScreen_e() {
+   //c) Añadir fondo Rojo a Column
+   Row(modifier = Modifier
+
+       .fillMaxWidth()
+
+Cambio 3: Quitar color rojo de la Column (queda mal)
+Column() {
+   Text("AristiDev")
+   Text("Developer")
+
+}
+
+Box: para centrar los elementos del ProfileScreen
+
+@Composable
+private fun profileScreen_f() {
+   //f) Añadir Box para centrar los elementos
+   // Y no pasa nada ¿por qué? Porque debemos indicar el tamaño de Box
+   Box(contentAlignment = Alignment.Center){
+       Row(modifier = Modifier
+
+           .fillMaxWidth()
+           .padding(horizontal = 22.dp, vertical = 40.dp)
+
+           .background(color= Color.Blue)) {
+           Column() {
+               Text("AristiDev")
+               Text("Developer")
+
+           }
+           Button(onClick = {}) {
+               Text("Follow")
+           }
+       }
+   }
+
+}
+
+Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center){
+…
+Ahora sí se ha centrado:
+
+Nos damos cuenta que es necesario centrar Row en la vertical e incluso cambiar el color de background a un azul más clarito. Text en color blanco para que se lee mejor
+
+@Composable
+private fun profileScreen_f() {
+   //f) Añadir Box para centrar los elementos
+   // Y no pasa nada ¿por qué? Porque debemos indicar el tamaño de Box
+   Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center){
+       Row(modifier = Modifier
+           .fillMaxWidth()
+           .padding(horizontal = 22.dp, vertical = 40.dp)
+           .background(color= Color(0xFF82BBEA)),
+           verticalAlignment = Alignment.CenterVertically) {
+           Column() {
+               Text("AristiDev",color=Color.White)
+               Text("Developer", color=Color.White)
+
+           }
+           Button(onClick = {}) {
+               Text("Follow")
+           }
+       }
+   }
+
+}
+
+Añadir una imagen dentro del Row
+
+Image(painter=painterResource(R.drawable.gomu),
+   contentDescription = "User profile")
+
+Image(modifier = Modifier.size(75.dp),
+   painter=painterResource(R.drawable.gomu),
+   contentDescription = "User profile")
+
+Asi queda más pequeña:
+
+Mejorar el Row
+Distribuir el espacio sobrante entre los elementos en la horizontal
+
+@Composable
+private fun profileScreen_g() {
+   //f) Añadir Box para centrar los elementos
+   // Y no pasa nada ¿por qué? Porque debemos indicar el tamaño de Box
+   Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center){
+       Row(modifier = Modifier
+           .fillMaxWidth()
+           .padding(horizontal = 22.dp, vertical = 40.dp)
+           .background(color= Color(0xFF82BBEA)),
+           verticalAlignment = Alignment.CenterVertically,
+           horizontalArrangement = Arrangement.SpaceAround) {
+
+           Image(modifier = Modifier.size(75.dp),
+               painter=painterResource(R.drawable.gomu),
+               contentDescription = "User profile")
+           Column() {
+               Text("AristiDev",color=Color.White)
+               Text("Developer", color=Color.White)
+
+           }
+           Button(onClick = {}) {
+               Text("Follow")
+           }
+       }
+   }
+
+}
+
+Mejorar Box: Hacer clicable todo el Box,  añadir un padding en la vertical y poner arriba su contenido.
+
+@Composable
+private fun profileScreen_i() {
+   //Mejorar Box haciendolo clicable
+   Box(modifier = Modifier.fillMaxSize().clickable{
+       //Aqui iría el código a ejecutar al pulsar sobre Box
+   }.padding(vertical = 20.dp), contentAlignment = Alignment.TopStart){
+       Row(modifier = Modifier
+           .fillMaxWidth()
+           .padding(horizontal = 22.dp, vertical = 40.dp)
+           .background(color= Color(0xFF82BBEA)),
+
+           verticalAlignment = Alignment.CenterVertically,
+           horizontalArrangement = Arrangement.SpaceAround) {
+
+           Image(modifier = Modifier.size(75.dp),
+               painter=painterResource(R.drawable.gomu),
+               contentDescription = "User profile")
+           Column() {
+               Text("AristiDev",color=Color.White)
+               Text("Developer", color=Color.White)
+
+           }
+           Button(onClick = {}) {
+               Text("Follow")
+           }
+       }
+   }
+
+}
+
+El orden de Modifier funciona. ¡Esto es confuso al principio!
+
+La aplicación de Modifier en Row hasta ahora:
+
+Pero si cambiamos el orden de las propiedades del Modifier de Row cambia el efecto:
+
+Este código hace que el color de fondo del Row se aplique a todo el ancho de la fila y el padding se aplique al contenido.
+
+Row(modifier = Modifier
+   .fillMaxWidth()
+   .background(color= Color(0xFF82BBEA))
+   .padding(horizontal = 22.dp, vertical = 40.dp),
+
+   verticalAlignment = Alignment.CenterVertically,
+   horizontalArrangement = Arrangement.SpaceAround) {
+
+4. EJEMPLO BÁSICO
+Solo Box como no tiene tamaño no muestra nada
+Aquí tampoco pasa nada porque los Box no tienen nada y su tamaño es 0
+
+Primer Box ocuparía todo
+
+Y aqui la mitad cada uno
+
+el primer box ocupa 2 partes de 3
+
+O especificar un tamaño fijo con size()
+
+o que ocupe un Box 4 fragmentos del espacio total (5). Es un porcentaje
+
+cada uno 33% si son 3 box y todos tienen 1f de weight
+
+En Row
+
+5. EJERCICIO1
+
+cREAR carpeta exercise / exercise1
+
+Paso1:
+
+Paso2: centrar el texto primer box
+
+Paso3: poner abajo texto del tercer box
+
+Paso4: segundo box debe estar duplicado dentro de un Row
+
+Pero como es Row debemos usar fillMaxHeight, pero ocupa todo el alto que le deja su padre:
+
+Solucion poner Modifier a Row:
+
+Paso5.
+
+Y añadir texto en boxs
+
+6. Texfield y entrada de datos 
+
+05:13:27 
+
+Al pulsar sobre el Textfield no se escribe nada. Esto está relacionado con el concepto de ESTADO Y RECOMPOSICIÓN.
+
+Devuelve una String
+
+Cada vez que se modifica un composable, se recompone automáticamente. Con lo cual para que la variable de estado test no se inicialice tras cada recomposición a “ ” debemos definirla como un ‘estado mutable recordable’.
+
+Ya puedo escribir y borrar.
+
+Añadimos en TextField el parámetro label para escribir una etiqueta o mensaje descriptivo relacionado con el contenido de TextField. 
+
+Label es un composable con lo cual puedo introducir un texto,  imagen…
+
+7. Lazy Column: creando listas optimizadas 
+05:22:08
+contactos de whatsapp
+notificaciones de facebook
+
+son todos listas o listados
+
+ListExample  →  desde Main (modifier=Modifier.fillMaxSize)
+
+Duplicamos texto:
+
+Necesito Scroll:
+
+Gasta muchos recursos  ¿facebook muestra 1000 posts en la lista?
+
+LIstado optimiza los recursos → LazyColumn  va cargando poco a poco los elementos
+
+Es igual que el forEach pero LazyColumn  está optimizado para ahorrar recursos:
+
+Podemos poner una cabecera:
+
+RecyclerView + Adapter   Android antiguo era horrible
+
+8. Estado en Jetpack Compose 
+05:30:48 
+
+StateExample
+
+Si pulsas en el botón  no se actualiza en pantalla el contador. 
+
+El contador es un estado  (información que puede cambiar y afecta a la Interfaz porque mediante la recomposición dicha interfaz es actualizada con el cambio de los estados)
+–
+
+¿Rojo? Cambió el Thema
+
+Ponerlo Purple el color
+
+–
+
+Para crear counter como estado, usamos mutableStateOf(valorInicial)
+
+Al pulsar pasa de 23 a 24 pero se verá siempre 23 porque la vista se recompone → solución usar remember.
+
+¿Qué pasa si rotamos el móvil?
+
+Desaparece el último valor actualizado de contador y se escribe de nuevo 23 (valor inicial), ya que la actividad se recrea (esto es parte del ciclo de vida de una actividad)
+
+Para mantener el estado incluso cuando giras la vista, usar rememberSavable:
+
+9. State Hoisting   
+05:38:12 
+→ Es un concepto difícil de entender
+
+Partimos de nuestro composable CounterScreen:
+
+Todo la lógica de negocio debería ir View??
+
+Queremos reutilizar el composable. Para ello:
+
+Supongamos que en CounterScreen tenemos más código, como este:, y necesitamos saber el valor de counter que está en el otro composable llamado Counter. Esto me obliga a subir ese counter o estado a la parte de alta de la jerarquía de las vistas, en el padre más superior. Ya que los estados se van pasando de arriba a abajo y los eventos o sucesos suben, es decir cuando hay un evento en el hijo, éste avisa a su padre, éste a su padre y así sucesivamente. Pero esto  puede ser difícil de entender al principio.
+
+Por lo que vamos a empezar estudiando el    State Hosting
+
+Empezamos con State Hosting (explica la forma de pasar los estados entre los compostables), sabiendo que queremos el estado en el composable  CounterScreen y no en Counter:
+
+Es más, imaginemos que queremos 2 estados (estado1 y estado2) y los quiero en el composable padre porque necesito con ellos hacer operaciones (o código de lógica), es decir manipularlos.
+
+Los estados aparecen en muchos compostables por ejemplo en el TextField
+
+¿Cómo pasamos a la función hija el estado?
+
+El problema es cómo manipulo un contador en la función hija? Como se ha dicho antes al pasar un estado éste baja y el evento sube
+
+Por lo que debemos pasar como parámetro a  la función hija  también la función lambda callBack onIncremento  para que sea ejecutada cuando ocurra el evento onClick 
+
+Ejercicio2 con TextField y su state Hosting:
+
+Pasar al textfield el valor para su estado y la función de callBack para su evento
+
+– SOLUCIÓN:--
+
+O pero no funciona
+
+Porque la declaración en Counter de onIncrement no está bien definida:
+
+Cada vez que se escribe en el TextField el nuevo valor se guarda en name, y esto provoca una recomposición de las vistas definidas en la función dónde está ese estado o name.
+
+Como hemos pasado a los hijos el modifier del padre más arriba en mainActivity que ocupe toda la pantalla, todos ocupan la pantalla entera por lo que no se ven todos bien.
+
+Solución, colocar solo en Column(modifier) y quitar de los dos Counter(...
+
+Creando el menú de nuestras aplicaciones 
+05:49:37 
+
+En un nuevo paquete:
+
+Al ejecutar la app, vemos que el botón queda muy pegado arriba a la pantalla. El problema se debe a que no estamos respetando los bordes; no estamos usando el composable Scaffold en el padre de nuestra vista o Column. 
+
+Scaffold estable el esqueleto de base. 
+paddingValue retornado por el Scaffold, se lo pasamos al hijo (Column)
+
+Si la ejecutamos, ya no choca la columna con la barra de estado superior:
+
+Alineamos los componentes de la columna en la horizontal:
+
+Scaffold: parámetros (muchos son  composables con un sitio específico como topBar (barra de navegación superior) , bottomBar (barra de navegación inferior), snackbarHos (barra de mensajes temporales), … 
+
+Podemos añadir el composable TopAppBar como topBar, pero es experimental:
+
+TopAppBar necesita el parámetro title:
+
+Parece que el contenido de la columna no está alineado horizontalmente:
+
+Si está alineada en la horizontal pero le falta ocupar todo el ancho de la pantalla con fillMaxSize()
+
+Quitar color rojo fondo a la columna:
+
+Ponerle extra-padding top a la columna para que el botón esté más separado:  
+
+Solución final: Menú - topBar
+
+Si queremos varios botones separados (usamos un separador o salto de línea o colocamos al boton2 un padding superior):
+
+Ahora que tenemos un botón deberíamos pulsarlo y navegar por nuestra app. Pero cómo se navega. En el siguiente apartado lo vemos.
+
+Navegación en Jetpack Compose 
+05:59:22 
+Es largo pero siempre es igual por lo que se puede reutilizar.
+
+Hasta la aparición de Navigation 3,  implementar la navegación era compleja.
+
+A partir de ahora es más sencillo navegar pero hay que configurarlo previamente:
+
+build.gradle.kts (modulo app) 
+ y libs.versions.toml  (librerías). Aquí debemos añadir alguna librería. Si nos fijamos aparece rallas en amarillo (esto quiere decir que hay alguna actualización que automaticamente me la encuentra pero no es tan sencillo actualizar, porque puede haber cambios que se rompan. Por eso mejor ir actualizando poco a poco.)
+
+Añadir estas dos librerias:
+navigation3
+kotlinxSerialization
+
+1º Declaramos las variables sobre las versiones de las librerías a usar:
+
+2º Declarar las dependencias o funcionalidades que se pueden añadir a nuestra app:
+
+¿Para qué vale la librería de serialización? Para pasar entre pantallas objetos completos serializados o convertidos en cadenas largas de texto. Y para deserializarlas.
+
+Añadir el plugin de serialización:
+
+¿Plugin? Añade capacidades al sistema de construcción de gradle
+
+Finalmente sincronizamos para que se actualicen los cambios!!
+
+–
+
+Todo esto está preparado pero no incluido en el módulo de proyecto.
+
+Para ello necesitamos abrir e incluir en él los plugins definidos anteriormente:
+
+E incluir también las 3 librerias o dependencias:
+
+Sincronizar ahora. Y si todo va bien seguimos.
+
+Creamos el paquete Core (para la navegación):
+ 
+
+Creamos también una subcarpeta imc en features y un fichero composable:
+
+Y empezamos a crear nuestra appNavegadora (o menú padre):
+
+Parámetros:
+1º backStack: pila con el orden de las pantallas. Si tenemos P1,P2,P3 y borro P3 debería mostrarse P2
+2ºRutas navegación: entryProvider  que decide:
+si te digo la vista de smc debes abrir ventana imcScreen
+
+Para ello necesitamos definir todos las vistas que vamos a tener.
+
+Rutas de navegación: en el fichero Routes.kt dentro de Core
+
+fun serializer():... es codigo generado automáticamente para permitir la serialización. Si no lo queremos ver lo podemos ocultar.
+
+dataobject = no recibe parámetros
+data Class = si recibe parámetros
+
+—
+Ya conocemos las vistas ahora completamos la navegación:
+
+En el backStack hay que indicar cual es la entrada primera:
+
+Desde MainActivity llamar a AppNavigation:
+
+Ejecutamos la app para ver si ocurren errores:
+
+no es code, es core!!
+
+Y compila tras solucionar el error:
+
+Sin embargo no funcionan los botones porque al producirse el onclick no hay código que ejecutar.
+
+Para pasar el código a onClick recibimos como parámetro una función lambda desde el composable MenuScreen:
+
+Y será llamada cuando se produzca dicho evento onClick:
+
+Y deberemos pasar como parámetro dicha función lambda desde MenuScreen en AppNavigation:
+
+backStack.add(IMC)   añade a la pila de navegación la entrada donde se quiere ir o mostrar
+
+Ejecutamos la app de nuevo y al pulsar el boton1 navega bien e incluso se puede ir hacia atrás solo.
+
+IMC APP - Gender selector o selector de género
+06:14:07 
+
+App Calculador de Masa Corporal: pide altura y peso  y te dice si tu peso está dentro de lo normal o no.
+
+1º Creamos otro composable ImcResultScreen
+
+2º creamos la subcarpeta composable dentro de imc, para guardar compostables reutilizables de nuestra vista o pantalla principal de IMCScreen. Es una forma de organizar y reutilizar el código. Y así aprenderemos a pasar funciones lambda a los compostables hijos desde el composable padre
+
+3º. Creamos un fichero nuevo SelectorGender para crear un composable- selector de género para seleccionar entre chico o chica, indicando por defecto una opcion predeterminada.
+
+Queremos hacer un selector de género como el de esta app de una antiguo curso de Android Compose de Aristodev
+
+4º Empezamos a programar el SelectorGenero
+
+En este selector solo está activo una sola opción (chico o chica), verdadero o falso. 
+Cada opción del selector es un componente de tipo tarjeta.
+
+Cuando el selector cambie de valor o de tarjeta, debe avisar al componente padre para que ejecute la función lambda asociado al evento onGenderSelected. Para que funcione desde la vista previa debemos inicializar los parámetros de nuestro componente SelectorGenero.
+
+Diseñamos el GenderSelector como una fila o row formada por dos tarjetas o boxs.
+
+Separar los boxs:
+            Opcion1: 
+8 dp padding-left y 16 dp padding-right  a cada box
+
+Opcion2: usar spaceBy en el atributo horizontalArragement del Row que coloca un espacio igual entre todos los hijos de Row
+
+Poner padding en el Row:
+
+5º Creamos el composable tarjeta usando Card que es parecido a Box pero por defecto tiene entre otras cosas bordes redondeados.
+
+Tiene una imagen, un texto, el evento onClick para seleccionarlo, etc.
+
+Importante: la anchura del Box se controla en GenderSelector (padre) y su altura en la tarjeta o GenderCard(hijo)
+
+—
+
+Aceptar una imagen en GenderCard como su código en ascii o string. Se puede buscar en google escribiendo:
+
+codigo ascii mujer
+codigo ascii hombre
+
+&#x2640; 
+
+Centramos el contenido de la tarjeta:
+
+Seguimos mejorando el aspecto de la tarjeta haciendo más grande los textos:
+
+Nos falta pasar una función lambda onClick a GenderCard que se llamará cuando se pulse clic en la Card que debe ser clickable para ello.
+
+También necesitaremos cambiar de color o resaltar el card seleccionado. ¿Cómo se sabe cuál ha sido seleccionado o true?  isSelected (variable que guarda true/false seleccionado)
+
+Y se ve las puntitas rojas pero no sobre toda la tarjeta ¿por qué?
+
+–
+
+colors objeto de colores  para establecer colores para cada estado del Card
+
+Queremos el contenedor rojo de la tarjeta:
+
+Quitar background(color) de Card
+
+¿Por qué no se pone ahora rojo el contenedor con disabledConteinerColor=Color.Red?:
+
+Usaremos conteinerColor,  como nombre de la variable que guarda el color del contenedor 
+
+Poner el texto en blanco:
+
+–
+
+—
+
+Cuando se produce el evento onClick  en una Card debe ejecutarse la función lambda que le pasa su padre.
+
+VAMOS A IMCScreen.kt
+
+it es el valor nuevo tras seleccionar otro genero. it=true cuando es hombre  y it=false cuando es mujer
+
+Ejecutamos la app:
+
+No se distingue bien la selección de la card porque los colores son casi iguales:
+
+No es por los colores sino porque no los hemos pasado en la llamada a este composable GenderCard  desde GenderSelector:
+
+Cuidado con el paso de parámetros, que a veces se nos olvida porque no salen errores al declararlos con datos predeterminados para que funcion @Preview
+
+06:42:02 IMC APP - Height slider 
+
+Poner color del contenedor al Card y color blanco al Text:
+
+Ahora abrimos IMCScreen:
+
+Y cambiamos Box por Column, porque vamos a tener más de un composable dentro:
+
+HeightSelector no se ve bien porque necesita un padding en su horizontal de su Card
+
+Añadimos a HeighSelector un slider para selecionar la altura. Slider funciona como un TextField en el sentido que usa State Hosting para recibir su variable de estado y su funciona lambda a través de la cual comunica a su padre su cambio de estado para que lo almacene.
+
+Con lo cual su composable padre IMCSelector definirá otra variable de estado: height para tener control de la altura elegida
+
+it es el float que representa la altura elegida enviada por el hijo heightSelector
+
+Ojo: Slider (value = height,...
+
+Se ve la @Preview aunque no hayamos pasado parámetros:
+
+si pasamos parámetros al preview:
+
+¿Qué es lo siguiente? Que se cambie el número de la altura al mover el slider:  Text(height.toString…)  y ejecutar en AVD para comprobar el comportamiento
+
+Truco para que no tenga decimales:
+
+Para concatenar a la altura (entero) el  texto cm:
+
+No hace falta toString porque está dentro de un String
+
+06:51:41 IMC APP - Counter selector = CounterCard
+Nuevo composable para crear un par de tarjetas contadoras de peso y edad. Permiten decrementar o decrementar en 1 estos valores (peso y edad)
+
+Cabecera del composable CounterCard:
+
+Solo para la preview de CounterCard usamos el atributo background:
+
+Hacer circular los botones: con su modificador asignar al botón la misma altura que anchura.
+
+Problema: no se centra el texto en el botón
+Solución: quitarle el padding por defecto que tiene el botón por defecto
+
+Añadir espacio entre los botones. Para que funcione SpaceAround, debe tener el modifier fillMaxWitdth
+
+quitando el modificador funciona el spacedBy
+
+Si queremos espacio en la vertical entre los componentes, usamos en la vertical de la columna spaceBy pero se va hacia arriba porque tiene su modificador fillMaxSize. Solucion1: quitar fillMaxSize y usar fillMaxWidth
+
+Solución2: centrar contenido en la vertical y no usar spaceBy
+Solución3: usar varios composables spacer entre los Text
+
+Agrandar el número:
+
+Agrandar los textos  - y  +
+
+Llamar a las funciones de callback: onMinus() y onSum()
+
+–
+CounterSelector = formado por dos CounterCard (peso y edad)
+Forma parte de IMCScreen
+
+Error en CounterSelector: el peso está ocupando todo el ancho de la pantalla
+Y es porque no hemos establecido el peso o espacio que ocupa cada counterCard
+Solución: añadiendo weight(1f) para los pesos
+
+Solucionar el color del contenedor de la tarjeta CounterCard:
+
+Y vemos que el CounterSelector necesita padding (16.dp) por todos los lados:
+
+EMPEZAMOS A PROGRAMAR LA LÓGICA DEL COUNTERSELECTOR:
+
+Y ejecutamos el AVD para comprobar que funciona correctamente el incremento y decremento de la edad o age
+
+Hacemos lo mismo para el peso:
+
+Observa: aparece en gris onMinus… porque faltan los paréntesis
+
+07:09:02 IMC APP - Lógica y diseño 
+
+Por qué se ve tan fino el boton: por el orden al aplicar las propiedades height y padding en el modificador del botón
+
+Si cambiamos el orden:
+
+Queremos el botón en la parte inferior independientemente del tamaño de la pantalla:
+
+Con un spacer de 1 fracción (como es el único con weight o peso) coge todo el espacio sobrante
+
+Falta padding en el botón o un nuevo spacer debajo del botón:
+
+Añadir texto al botón:
+
+Quitar redondez al botón: probar con x= 4, 8 o 16 shape=RoundedCornerShape(x)
+
+Envolver en un Scarfford toda la vista de IMCScreen:
+
+Añadir toolbar al scaffold
+
+Crear color de background para la pantalla:
+
+azul oscuro de color de fondo
+
+NAVEGAR A LA VISTA PRINCIPAL IMCScreen al pulsar en el botón calcular:
+
+Necesitamos pasarle el resultado del IMC calculado.
+
+fun BMI (peso: float, altura:float): Unit{
+altura=altura/100
+return  peso/(altura*altura)
+}
+
+//En el onClick del botón del CounterSelector
+onClick= { resultado= BMI(peso, altura)}
+
+¿BigModel? y Paso de parámetros
+
+07:19:06 IMC APP - Pantalla de resultados
+
+¿Cómo pasar el resultado IMC?
+
+es una dataclass que necesita recibir un parámetro
+
+Probar a ver si navega: funciona
+
+Vista de resultados:
+
+Por debajo de Card:
+
+Añadir función lambda:
+
+Borrar el último de la pila y si no hay retorna Null
+
+Probar el calculo del IMC:
+
+sin formatear resultado
+
+formateado el texto del resultado
+
+07:40:28 IMC APP - Ultimando detalles
+
+Borrar y crear nuevos colores en Color.kt
+
+Colores de GenderCard:
+
+Color White simbolo del género
+Genero-nombre: FontWeight.Medium
+
+Color del Scaffold:
+
+—
+
+Res /Drawable ->  New/Vector Asset 
+
+cambiar nombre a:  
+
+Salen algunos errores:
+
+Solución:
+
+En GenderCard: aplicar estos cambios
+
+HeightSelector aplicar  estilos parecidos a GenderSelector:
+
+Slider:
+
+CounterCard.kt
+
+Sustituir Button por FloatingActionButton:
+
+En el botón Calcular de IMCScreen: poner shape y colores
+
+IMCResultScreen: modificar
+
+Ojo Error: container  del Scaffold
+
+Mejorar colores del Card:
+
+Cambiar colores getBmiColor
+
+08:02:30 SETTINGS APP - Estructura de la app
+
+Objetivos: 
+Persistencia, reutilización de composables
+Nueva App Setting
+
+Será llamado desde MenuScreen
+
+–  nueva entry
+
+— Composable SettingScreen
+
+debe de devolve  () -> Unit
+
+1º Diseño sencillo de setting
+2º Preparar persistencia
+3ºMejorar diseño
+
+Usamos los mismos colores:
+
+Preferencias a guardar: nickname, si quieres notificaciones, si quieres sonido,...
+
+Empezamos por la card perfil de usuario:
+
+Tarjeta de Preferencias:
+
+con sus switches:
+
+Y:
+
+PROBAMOS DESDE EL MOVIL:
+
+Se ve mal, por un problema con el cierre de la columna:
+
+08:14:07 SETTINGS APP - Persistencia de datos real
+
+Todas las apps guardan información. ¿Pero whatsapp no porque se comunica online? Pero guarda usuario, preferencias del usuario, token…)
+Tipos de persistencia:
+Preferencias
+Con bases de datos: room
+
+room → bases de datos
+
+–
+Empezamos con las preferencias:
+1º Añadir la libreria última version en lib….
+
+cualquier nombre a la dependencia
+
+y luego en build.apk  del módulo: añadir dicha dependencia
+
+crear otro .kt:
+
+Es la forma más sencilla de acceder a la base de datos Context.datastore de nuestra libreria
+
+Si no hay ninguna notificación retorno true
+
+Esta es la manera de escuchar si hay un cambio en una preferencia
+
+Pero para actualizar el estado de esa preferencia:
+
+**función extendida
+
+Pero da un error: dice que la función está suspendida porque trabaja con subrutina, por lo tanto debes poner suspend delante. Esto permite que el flujo de información esté controlado por un hilo independiente al hilo principal de la UI
+
+Enlazar todo:
+
+SettingsDAtaStore no debe declararse dentro de un composable ya que se puede recomponer en cada cambio de estado y se crearia muchas veces
+
+Para que se mantenga en la recomposición usar remember:
+
+Y para poder escuchar el cambio de las preferencias de notificaciones:
+
+Y se muestra el valor escuchado asi:
+
+Cada vez que cambia la preferencia el usuario se llama al método que actualiza esa preferencia en la base de datos y  despues es cambio será leeido y mostrado en la IU
+
+Da un error porque debe ser actualizado esa preferencia por una corrutina que debemos crear:
+
+Falta declarar coroutineScope
+
+Probar:
+
+08:31:06 [EJERCICIO] SETTINGS APP
+
+igual para sound  / crear otra función suspendida
+
+Definir las dos nuevas  variables:  en PreferencesScreen
+
+xx
+
+error:
+
+sin error:
+
+08:35:24 SETTINGS APP - Persistencia y diseño de strings
+Nuevo composable en Seetings App
+
+con onUsernameChange, se informa al método padre del cambio de username  y con onSave se guarda en la base de datos de preferencias.
+
+onValueChange  como es una función lambda se puede usar asi como arriba o  
+
+onValueChange={onUsernameChange(it)}
+
+Terminar Button de UserNameSetting  - terminado
+
+Falta fontweight fontsize
+
+Y sustituir el composable creado  en el text que teníamos en PreferencesScreen:
+
+Si no existe que retorne string vacia “”
+
+Y el método: 
+
+Y por último: val username 
+
+Si solo hacemos esto, el usuario no veria la nueva cadena que está escribiendo para username, porque solo se guarda en la base de datos, cuando se pulsa el botón onSave:
+
+Necesitamos una variable temporal para ir guardando cambios de username:
+
+Si se actualiza key1 se actualizará value username
+
+cambiar val usernameText por var
+
+Y fallo corregido:
+
+Y otro fallo corregido para que no guarde campo vacío:
+
+username  contiene el valor guardado en la base de datos
+usernameText escucha a username, recoge los cambios de username (la escucha)
+
+Ojo containerColor o color del contenedor!!:
+
+Mejorar la visibilidad: no se ve el texto
+
+al guardar y volver otra vez aparece nombre:
+
+08:48:58 SETTINGS APP - Reutilizando componentes
+Tenemos un switch mal implementado:
+
+o esto que es lo mismo:
+
+y llamarlo al reutilizable:
+
+hemos hecho un composable reutilizable en 3 vistas.
+
+Ponemos bonito el composable:
+
+Completar Switch…
+
+Pasar parámetros:
+
+Ejecutar la app en el AVD
+
+08:58:37 SETTINGS APP - Ultimando detalles de esta segunda app
+Quitar el botón de SettingScreen para ponerlo más bonito
+
+Por este otro boton:
+
+Ejecutar la APP para ver como queda el botón:
+
+grosor, color /color degradado
+
+¿qué color usamos?
+
+buscamos el color PrimaryButton que le pusimos al otro botón UserNameSetting:
+
+Y queda asi:
+
+¿por qué lila de fondo? porque está en el tema de color primario
+
+Otra alternativa es esta:
+
+onClick={ resetSetting()}  //para cuando el usuario hace logout
+
+ERROR: 
+
+Es una función suspendida y hay que llamarla dentro de una corrutina o hilo
+
+BÚSQUEDA DE EMOJI  O ICONOS:
+fonts.google.com    descargar los iconos como SVG  (son vectoriales o lineas matemáticas)
+
+Desde google:  SVG repo
+
+¿Cómo colocar en drawable  nuestro SVG?  No arrastrar porque tiene un formato xml
+Sobre drawable / botón derecho new Vector Asset /Local file (SVG…) y seleccionar el mio descargado  
+Cambiar el nombre y Next
+
+Finish y ya lo tenemos:
+
+ic_back  (era el nombre que tenía antes el icono, por lo que se ha sustituido)
+
+Restablecer ajustes (todo activado menos el nombre de usuario)
+
+Pintar  /  Navegar  / Guardar datos  / Consumo de API (arquitectura y buenas prácticas)
+
+09:07:11 DOGS APP - Estructura de la app  (Tercera App)
+
+https://github.com/ArisGuimera/Android-Expert.git
+
+Objetivo: Crear app que consume información de un servidor y la muestra, a través de una API.
+Una API es un contrato entre nuestra app y una base de datos.
+Usando métodos de la API realizamos consultas a la base de datos (listarUsuarios, crearUsuario…)
+La ventaja de un API es que son estándar y están disponibles gratuitamente en Internet.
+AristoDev tiene compartido en instagram y en facebook API para practicar con ellas y aprender a programar.
+
+Ejemplo: app para gestionar datos de cartas de wampis
+
+Cuando ejecutamos los métodos de  una API hablamos de consumir sus datos usando un json (estructura de datos estandar)
+
+Ejemplo: ArrayJson
+
+Repositorio:
+
+7.400 estrellas tiene este repositorio de aristodev
+
+rama main  es la antigua
+rama temp es temporal (la nueva)
+
+ha creado un api propia
+
+luego creará app con arquitectura (en el premium)
+
+EMPEZAMOS CON APP
+
+Duplicamos el botón para llamar a la nueva app
+
+Creamos el nuevo composable:
+
+1ºDiseñamos el composable
+2ºConsumir el API
+
+Copiar Scafford  de Setting
+
+y un buscador 👍
+
+Colores iguales al OutLinedTextField de SettingsScreen()
+
+Llamar a este nuevo composable dentro de la Column
+
+isLoading la primera vez está a true porque necesita cargar los datos desde Internet (a no ser que los guardes después en una base de datos local  o en caché )
+
+Poner una barra giratoria cuando isLoading = true:
+
+Cambiar color de la barra giratoria si quieres:
+
+La barra giratoria desaparecerá cuando isLoading cambie su estado a false, es decir al recibir los datos de Internet:
+
+Podemos crear otros estados para isLoading distintos a true y false, tales como Error:
+
+Por ejemplo error que sea una String nulable, pero así no se haría. Se necesita indicar el tipo String?
+
+error servirá para recoger información sobre errores en la información descargada
+
+FALTA OTRO ESTADO MÁS (pero depende de consumir la información). Lo dejamos para luego.
+
+Cuando no está cargando datos de internet y no hay errores entonces pasaría al estado GUAY (mostrar los datos)
+
+09:24:19 DOGS APP - Consumiendo API
+Una vez estructurada nuestra app, vamos a consultar o consumir datos a través de una API (la api de aristodev con información de dogs)
+
+Para consumir un API necesitamos una librería como por ejemplo RETROFIT y Ktor (http clientes), pero Retrofit si trabajamos con Android es la más habitual.
+
+coil es una librería que sirve para descargar una imagen a partir de su url
+
+Y añadimos estas dos dependencias: retrofit y  json (para pasar la información de forma serializable)
+
+Retrofit necesita serializar la información, por lo que necesita la librería:
+
+1ºYa la tenemos
+
+necesita convertir los json en objetos. 
+
+2º Pero también necesitamos esta otra (de retrofit2 para permitir la serialización en kotlin). Misma versión que “retrofit”
+
+3º Y Otra para los json con la misma version que kotlinxSerialization:
+
+Esta ya la teniamos:
+
+Coil: necesita dos dependencias:
+
+Y por último las incluimos en el fichero de build…del módulo como dependencias:
+
+Synchorizar
+
+Permisos  al solicitar o consumir información.
+Permisos: suaves-leve  (no requiere autorización por parte del usuario) o runtime/tiempo de ejecución
+
+Donde se solicitan: dentro del Manifest  del proyecto, por encima de la etiqueta application
+
+Si no ponemos este permiso no funcionará coil y no cargará las imágenes. La solución sería desinstalar tu app y volverla a instalar pero ya con el permiso de Internet indicado en el manifest.
+
+ENTENDER EL JSON de nuestra API:
+
+Asi cuesta verlo, por lo que usaremos:
+
+Copiar y pegar el json en este editor:
+
+https://json.onlineviewer.net/
+
+Este es otro editor:
+
+[] listado
+{} objeto
+[]{}  listado de objetos
+
+CREAR UN MODELO DE DATOS EN NUESTRO MODULO:
+
+Ponemos de atributos los mismo que tiene el json:
+
+Asi sería nuestro modelo de datos sobre Perro:
+
+La información de Dog la recibimos por Internet.
+
+Necesitamos que sea serializable:
+
+CREAMOS UNA INTERFAZ DogApi
+Se trata de un contrato o conjunto de métodos sin implementar que usará Retrofit para consumir/consultar la información de nuestra API en un repositorio de Internet
+
+Los métodos serán corrutinas para que sean ejecutados independiente del hilo principal de la interfaz de la Actividad
+
+Hay distintos tipos de llamadas o acciones a la API:
+get: seleccionar
+delete: borrar información
+post: enviar información
+update: actualizar
+
+Este primer método de consumo es tipo GET:  (el tipo de acción del método siempre viene en su documentación)
+
+Los json están subidos a gitHub, porque lo bueno de gitHub es que permite convertir la url de un json en un API??:
+
+Quita las comillas de la ruta y fijate:
+
+…/repositorio/rama(temp)/api/dog/dogs.json  (json que queremos consumir)
+
+endpoint se refiere a los nombres de los jsons a consumir
+
+el resto de la url es baseUrl
+
+—
+
+CONSUMIR O CREAR EL OBJETO DE RETROFIT (que llamará a los métodos de la interfaz)
+
+Recuerda: la rama temporal actualizará al curso antiguo de androidaristidev de la rama main
+
+Pero en el futuro la rama temp  será master:
+
+RUTA COMPLETA = urlBase+urlpoint
+
+https://raw.githubusercontent.com/ArisGuimera/Android-Expert/refs/heads/temp/api/dog/dogs.json
+
+Cambia el nombre de la interface por DogApiService
+
+Retrofit.Builder  crea un objeto retrofit para acceder a las consultas de nuestra interfaz
+
+addConvertFactory  convierte el json  recibido  en un objeto kotlin  con la librería Serialization 
+
+esta última dependencia es una librería de serialización pero específica para json
+
+Usando esta librería:
+
+ignoreUnkownKeys  =  true  es para  ignorar posibles cambios que hagamos en nuestro json, por ejemplo al borrar o añadir nuestro atributos. Evita romper el código.
+
+El convertidor a json  indicado es el creado en la variable json:
+
+Ahora usando services puede acceder a los métodos de la interfaz API.
+
+ESTO ES UNA CONFIGURACIÓN ESPECÍFICA PARA CONSUMIR API.
+
+DOGScreen.kt → Aquí mostraremos en pantalla el listado de perros
+
+Crear LaunchEffect()  es un efecto que se lanza cuando ocurre algo específico. Por ejemplo un error.
+
+Si ponemos Unit, solo será ejecutado cuando la vista DogsScreen se cree, es en ese momento cuando quiero recuperar la información de los perros.
+
+Pero debemos capturar los posibles errores de esta instrucción para mostrarlo por pantalla:
+
+falta finally:
+
+Muy importante: crear la variable dogs de estado por si se produce la recomposición de nuestra ventana DogsScreen:
+
+Ejecutar la app en un AVD, pero da errores:
+
+Android Problemas  de compilación→  incompatibilidad
+Hemos puesto la última versión verizon de coil  2.4.0  >  2.3.0
+
+Solución:
+Actualizar todo a la última versión (una locura!!)
+Bajar la versión de coil      en lugar de 3.5.0
+
+De momento no se ve nada al pulsar en Dogs→ cambiar color texto:
+
+¿Qué ha podido pasar? Un error nulo, quizás:
+
+Pero funciona!!
+
+09:50:24 DOGS APP - Listado e imágenes
+
+Evita tener que poner padding alrededor de la tarjeta
+
+Y al final de todos otro padding:
+
+Pasamos los dogs a items:
+
+Necesitamos pasarle un id único y coincide con el id del dog (esto optimiza mucho los listados)
+
+Ahora llamaremos a un nuevo composable por crear: DogItem(dog)
+
+Lo siguiente es cargar la imagen a partir de su ruta:
+
+or RoundedShape…
+
+fit se ajusta  al tamaño donde
+Crop   
+
+Ejecutamos AVD:
+
+Y ahora faltaría solo el FILTRADO:
+
+09:59:50 DOGS APP- Filtrando perros
+
+filteredDogs  será una variable para guardar dos valores  (dogs y query)
+
+Entender que:
+Al cargar el composable DogsScreen se bajan los datos de internet
+Y luego son filtrados localmente
+
+ignora mayúsculas y minúsculas
+
+Pero solo filtraría por nombre
+
+Así también filtraria por breed
+
+Inicialmente filteredDogs está vacio?  No , porque query está vacio y entonces filteredDogs  tendría todos los perros (dogs)
+
+ENTONCES DONDE MOSTRAMOS EL NUEVO ESTADO FILTEREDDOGS?
+
+PROBAMOS EL FILTRO
+
+10:05:18 DOGS APP - Completando la app
+
+Copia el Scaffold
+
+TopAppBar también hay que modificarlo
+
+poner padding para toda la columna
+
+Color Rojo boton principal:
+
+OutLinedButton-probar a sustituir el button
+
+10:12:28 GIT y GitHub desde cero
+10:35:22 Despedida :( 
+
+–
+
+62.812 visualizaciones  8 sept 2026  1,1 K puntos hype
+Curso completo para aprender desarrollo Android con Kotlin y Jetpack Compose desde CERO y sin conocimientos previos.
+
+🎁 ¿Version PREMIUM del curso? 🎁
+https://www.appcademy.dev/kotlin-y-an...
+
+Aprenderás paso a paso los fundamentos de Kotlin y crearás aplicaciones Android reales mientras trabajamos con interfaces modernas, Material 3, gestión de estados, ViewModel, StateFlow, navegación, persistencia de datos y consumo de APIs.
+
+Terminaremos construyendo una aplicación profesional aplicando MVVM, Clean Architecture, separación por capas, mappers e inyección de dependencias con Dagger Hilt.
+
+Tanto si nunca has programado como si quieres actualizarte al desarrollo Android moderno con Kotlin y Jetpack Compose, este curso te dará la base necesaria para empezar a crear tus propias aplicaciones.
+
+💻 ¡Sígueme!
+https://aristi.dev
+
+🟠 Dispondrás de todo el código de manera gratuita en Github (Ayúdame dándole una estrella⭐) : https://github.com/ArisGuimera/Androi...
+
+🟠 ¡Además puedes acceder a un canal de DISCORD exclusivo para preguntar dudas! https://discord.com/invite/SVBExkcGyV...
+
+#android #androidstudio #cursoAndroid #kotlin 
+
+Si aprecias mi contenido y me quieres ayudar puedes unirte a la comunidad:
+   / @aristidevs  
+
+DDD
+
+ATAJOS
+
+comp + Ctl espacio  → crea una función composable
+
+Memoria muscular: escribiendo código a mano
+UT3. Desarrollo de apps Android. Diseños y navegación. Módulo PMDM.
+
