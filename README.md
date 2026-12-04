@@ -121,14 +121,6 @@ RepasoPMDM/
 
 ---
 
-# 🎯 Mejoras futuras
-
-- 📸 Añadir capturas de las pantallas principales a este README.
-- 📦 Publicar la APK como release para poder probarla sin Android Studio.
-- 🔎 Añadir un buscador en el menú para ir directo a un concepto (`Box`, `weight`, `rememberSaveable`…).
-
----
-
 <div align="center">
 
 **Creado por Eva Gallardo**
